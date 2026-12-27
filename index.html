@@ -300,10 +300,10 @@ function space(now){const home=!$('intro').hidden&&$('folio').hidden;if(!home&&$
  if(!still)raf=requestAnimationFrame(space)}
 const shutF=()=>$('folio').hidden=true;
 $('pf').onclick=()=>{stopAuto();shut();$('folio').hidden=false;$('scroll').scrollTop=0;draw();$('back').focus({preventScroll:true})};
-let blogY=0,view='';function route(){const h=location.hash.slice(1),blog=h==='blog',folio=h==='portfolio';
+let blogY=0,view='',snap=false;function route(){const h=location.hash.slice(1),blog=h==='blog',folio=h==='portfolio';
  stopAuto();shut();if(view==='blog')blogY=scrollY;view=h;document.body.classList.toggle('doc',!blog);$('folio').hidden=!folio;$('intro').hidden=blog||folio;
  if(folio){scrollTo(0,0);$('back').focus({preventScroll:true})}
- if(blog){scrollTo(0,blogY);if(blogY<innerHeight*.5)go(1)}
+ history.scrollRestoration=blog?'manual':'auto';if(blog){scrollTo(0,0);snap=true}
  if(!blog){if(!folio){scrollTo(0,0);blogY=0}draw()}}
 const nav=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 $('mine').onclick=$('pf').onclick=()=>nav('portfolio');
@@ -480,7 +480,7 @@ let s=scrollY/maxY()*(N-1),last=performance.now(),ay=scrollY,vis=-1;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  if(auto){const pos=scrollY/maxY()*(N-1),near=Math.abs(pos-Math.round(pos));ay=Math.max(Math.abs(ay-scrollY)<4?ay:scrollY,0)+dt*maxY()/(N-1)*(near<.15?.07:.3);scrollTo(0,ay);if(ay>=maxY())stopAuto()}
  const raw=scrollY/maxY()*(N-1),i0=Math.floor(raw),f=Math.max(0,Math.min(1,(raw-i0-.18)/.64)),target=i0+f*f*(3-2*f);
- const prev=s;s+=(target-s)*Math.min(1,dt*5);const speed=Math.abs(s-prev)*GAP/Math.max(dt,.001),near=Math.round(s);
+ const prev=s;if(snap){s=0;snap=false}s+=(target-s)*Math.min(1,dt*5);const speed=Math.abs(s-prev)*GAP/Math.max(dt,.001),near=Math.round(s);
  if(near!==vis){vis=near;drag=0;card(near)}
  $('card').classList.toggle('off',Math.abs(s-near)>.2);$('hint').style.opacity=0;
  const i=Math.min(N-2,Math.floor(s)),k=s-i,a=Math.log10(CH[i].m+1),b=Math.log10(CH[i+1].m+1);$('alt').textContent=fmt(Math.max(0,Math.pow(10,a+(b-a)*k)-1));
